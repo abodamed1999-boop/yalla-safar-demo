@@ -26,6 +26,18 @@ create table if not exists public.app_settings (
 alter table public.app_settings enable row level security;
 revoke all on public.app_settings from anon, authenticated;
 
+-- live-compat: an app_settings table may already exist from an earlier
+-- builder with value as text and no updated_at — normalize it.
+alter table public.app_settings add column if not exists updated_at timestamptz not null default now();
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+             where table_schema='public' and table_name='app_settings'
+               and column_name='value' and data_type <> 'jsonb') then
+    alter table public.app_settings alter column value type jsonb using value::jsonb;
+  end if;
+end $$;
+
 create table if not exists public.promo_codes (
   code text primary key,
   kind text not null check (kind in ('pct','fixed')),
@@ -77,7 +89,7 @@ on conflict (key) do nothing;
 -- 5) internal helpers (not callable by any client role)
 create or replace function public._setting_num(p_key text, p_default numeric)
 returns numeric language sql stable security definer set search_path to 'public' as $f$
-  select coalesce((select (value #>> '{}')::numeric from public.app_settings where key = p_key), p_default);
+  select coalesce((select (value::jsonb #>> '{}')::numeric from public.app_settings where key = p_key), p_default);
 $f$;
 revoke all on function public._setting_num(text, numeric) from public, anon, authenticated;
 
@@ -339,6 +351,7 @@ begin
 end $f$;
 revoke all on function public.admin_report(integer) from public, anon;
 grant execute on function public.admin_report(integer) to authenticated;
+
 -- 011: referrals (automatic bonus on the referred rider's first
 -- completed ride, paid into Neon's wallet_ledger as kind 'promo') and
 -- due scheduled rides for drivers.
@@ -457,6 +470,7 @@ begin
 end $f$;
 revoke all on function public.open_scheduled() from public, anon;
 grant execute on function public.open_scheduled() to authenticated;
+
 -- 012: per-ride chat, ride-status notifications trigger, support tickets.
 -- Additive only. Rollback: 012_rollback.sql
 --
@@ -662,6 +676,7 @@ begin
 end $f$;
 revoke all on function public.admin_ticket_reply(uuid, text, boolean) from public, anon;
 grant execute on function public.admin_ticket_reply(uuid, text, boolean) to authenticated;
+
 -- 013: mutual rating (driver rates the rider) and the v6 driver
 -- earnings summary, built on Neon's driver_cash_ledger.
 -- Additive only. Depends on 010 (rides.pay_method cash/credit).
