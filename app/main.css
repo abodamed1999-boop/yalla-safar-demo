@@ -94,3 +94,13 @@ button,input,select{font-family:inherit}
 .ys-zoom button{background:#111f31;color:#eaf2f5}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* v3 fare breakdown */
+.ys-fare{margin-top:6px;padding:8px 10px;border-radius:12px;background:var(--ys-card,#f4f7f8);font-size:12px;line-height:1.5;display:flex;flex-wrap:wrap;gap:2px 14px}
+.ys-fare>div{display:flex;gap:6px}
+.ys-fare>div span{color:var(--ys-muted,#5b6b7a)}
+.ys-fare>div b{font-weight:600}
+.ys-fare .ys-ft{flex-basis:100%;border-top:1px dashed #9aa8b4;margin-top:3px;padding-top:3px;justify-content:space-between;font-weight:700}
+.ys-fare .ys-ft span{color:inherit}
+.ys-sheet{max-height:calc(100dvh - 120px);overflow-y:auto;overscroll-behavior:contain}
+.ys-sheet .ys-rides button{padding-block:8px}
