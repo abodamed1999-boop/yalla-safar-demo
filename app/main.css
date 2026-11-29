@@ -104,3 +104,12 @@ button,input,select{font-family:inherit}
 .ys-fare .ys-ft span{color:inherit}
 .ys-sheet{max-height:calc(100dvh - 120px);overflow-y:auto;overscroll-behavior:contain}
 .ys-sheet .ys-rides button{padding-block:8px}
+
+/* v3b licence, car options, cleanliness */
+.ys-ok{color:#0a8a6a}.ys-bad{color:#c0392b}
+.ys-doc{display:block;max-width:100%;border-radius:10px;margin-top:6px}
+.ys-clean{display:flex !important;flex-direction:row !important;gap:8px;align-items:center;font-size:13px}
+.ys-clean input{width:auto !important;flex:none}
+.ys-consent{font-size:12px;color:var(--ys-muted,#5b6b7a)}
+.ys-form h4{margin:10px 0 0;font-size:14px}
+.ys-form input[type=file]{font-size:12px;padding:6px 0}
